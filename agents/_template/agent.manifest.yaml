@@ -1,0 +1,37 @@
+manifestVersion: 1
+id: local/my-agent
+name: My Agent
+version: 0.1.0
+description: >
+  Starter iCerberus agent with chat UI. Copy this template into iallow-app/agents
+  or icerberus-agents, then rename id/name and implement src/main.ts.
+icon: assets/icon.svg
+license: Apache-2.0
+
+package:
+  kind: wasm-component
+  world: icerberus:agent/agent-ui@0.1.0
+  component: build/agent.wasm
+
+environments: [cloud, server, desktop, mobile, web]
+
+ui:
+  entry: /
+  static: ui/dist
+  staticPrefix: /assets/
+
+llm:
+  models:
+    - alias: default
+      purpose: chat
+      requires: [streaming]
+      minContextWindow: 8000
+      description: Default chat model for the agent UI.
+
+config:
+  schema: config.schema.json
+
+resources:
+  memoryMb: 64
+  invocationTimeoutSec: 60
+  maxConcurrency: 2

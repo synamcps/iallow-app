@@ -1,0 +1,8 @@
+{
+  "name": "iallow-app",
+  "private": true,
+  "description": "Product agents for iCerberus (iallow) — authored separately from the platform",
+  "scripts": {
+    "sdk": "node ./scripts/sdk-cli.mjs"
+  }
+}

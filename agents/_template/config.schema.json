@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "greeting": {
+      "type": "string",
+      "default": "Hello — I am a starter iCerberus agent.",
+      "description": "First assistant message shown in the chat UI."
+    }
+  }
+}

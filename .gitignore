@@ -1,0 +1,8 @@
+node_modules/
+**/build/
+**/dist/
+**/ui/dist/
+*.oci.tar
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Agent</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div>
+          <p class="eyebrow">iCerberus agent</p>
+          <h1 id="title">My Agent</h1>
+        </div>
+      </header>
+      <main>
+        <section class="chat-panel" aria-label="Chat">
+          <div id="messages" class="messages"></div>
+          <form id="composer" class="composer">
+            <textarea id="input" rows="3" placeholder="Type a message…" required></textarea>
+            <button type="submit" class="primary">Send</button>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
