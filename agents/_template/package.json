@@ -2,10 +2,10 @@
   "name": "@iallow-app/agent-ui-template",
   "private": true,
   "version": "0.1.0",
-  "description": "Starter agent with chat UI \u2014 copy into iallow-app/agents/<name>",
+  "description": "Starter agent with chat UI — copy into iallow-app/agents/<name>",
   "scripts": {
     "check": "node ../../scripts/sdk-cli.mjs check .",
-    "build": "ICERBERUS_GUEST_RUNTIME=1 node ../../scripts/sdk-cli.mjs build .",
+    "build": "node ../../scripts/sdk-cli.mjs build .",
     "pack": "node ../../scripts/sdk-cli.mjs pack .",
     "release": "pnpm run build && pnpm run pack"
   }

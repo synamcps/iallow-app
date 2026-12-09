@@ -1,27 +1,8 @@
 /**
- * Starter agent — mirror of the CV Tailor layout (src + ui + agent.manifest.yaml).
- *
- * Target world: icerberus:agent/agent-ui@0.1.0
- * Host ABI: see icerberus/spec/wit/agent.wit and docs/agent-development/05-host-api.md
- *
- * Until jco emits a full component, Market uploads use ICERBERUS_GUEST_RUNTIME=1
- * (guest-runtime stub). Chat can still run via ui-host / runner adapters while you develop.
+ * Starter agent — icerberus:agent/agent-ui@0.1.0 via jco componentize.
  */
 
-declare const host: {
-  context: { config(): string };
-  state: {
-    get(key: string): Promise<string | null>;
-    set(key: string, value: string): Promise<void>;
-  };
-  llm: {
-    chat(req: {
-      model: string;
-      messages: { role: string; content: string }[];
-    }): Promise<{ text: string }>;
-  };
-  log: { write(level: string, message: string): void };
-};
+import { host } from "./wit-host.js";
 
 type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
@@ -52,12 +33,10 @@ async function saveSession(session: Session) {
   await host.state.set(STATE_KEY, JSON.stringify(session));
 }
 
-/** Session snapshot for UI GET /api/session */
 export async function getSession(): Promise<Session> {
   return loadSession();
 }
 
-/** Handle a user chat turn for UI POST /api/message */
 export async function handleMessage(text: string): Promise<{ reply: string; session: Session }> {
   const session = await loadSession();
   session.messages.push({ role: "user", content: text });
@@ -82,4 +61,73 @@ export async function handleMessage(text: string): Promise<{ reply: string; sess
   return { reply, session };
 }
 
-export {};
+async function handleHttp(request: {
+  method: string;
+  path: string;
+  body?: string;
+}): Promise<{ status: number; headers: Record<string, string>; body: string }> {
+  const jsonHeaders = { "content-type": "application/json; charset=utf-8" };
+  const method = request.method.toUpperCase();
+  const path = request.path.startsWith("/") ? request.path : `/${request.path}`;
+  if (method === "GET" && path === "/api/session") {
+    const session = await getSession();
+    return { status: 200, headers: jsonHeaders, body: JSON.stringify(session) };
+  }
+  if (method === "POST" && path === "/api/message") {
+    let text = "";
+    try {
+      text = String(JSON.parse(request.body || "{}").text ?? "");
+    } catch {
+      /* ignore */
+    }
+    const out = await handleMessage(text);
+    return { status: 200, headers: jsonHeaders, body: JSON.stringify(out) };
+  }
+  return { status: 404, headers: jsonHeaders, body: JSON.stringify({ error: "not found" }) };
+}
+
+export const handler = {
+  async handle(event: {
+    payload:
+      | { tag: "start" }
+      | { tag: "stop" }
+      | { tag: "invoke"; val: { input: string } }
+      | { tag: "config-changed" }
+      | { tag: "grants-changed" }
+      | { tag: "timer"; val?: unknown }
+      | { tag: "message"; val?: unknown };
+  }) {
+    // Top-level WIT result<option<json>, handler-error>: return payload or null; throw on err.
+    if (event.payload.tag === "start") {
+      host.log.write("info", "starter agent started");
+      await loadSession();
+    }
+    if (event.payload.tag === "invoke") {
+      try {
+        const input = JSON.parse(event.payload.val.input || "{}") as { text?: string };
+        if (typeof input.text === "string") {
+          return JSON.stringify(await handleMessage(input.text));
+        }
+      } catch {
+        /* ignore */
+      }
+      return JSON.stringify(await getSession());
+    }
+    return null;
+  },
+};
+
+export const httpBridge = {
+  async handle(request: { method: string; path: string; body?: string | null }) {
+    const res = await handleHttp({
+      method: request.method,
+      path: request.path,
+      body: request.body ?? undefined,
+    });
+    return {
+      status: res.status,
+      headersJson: JSON.stringify(res.headers),
+      body: res.body,
+    };
+  },
+};
