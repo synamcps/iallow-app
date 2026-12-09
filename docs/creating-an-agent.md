@@ -8,6 +8,7 @@ Save new agents under **`iallow-app/agents/<name>`**. Do not put them in the `ic
 | --- | --- |
 | `iallow-app/agents/` | Your product agents |
 | `iallow-app/agents/_template/` | Starter chat UI (from CV Tailor layout) |
+| `iallow-app/agents/_docker-template/` | Docker HTTP agent (cloud/server) |
 | `icerberus-agents/` | Platform reference agents (CV Tailor, hello, assistants) |
 | `icerberus/` | Platform, WIT, SDK, runtime |
 
@@ -67,6 +68,23 @@ Override SDK location with `ICERBERUS_ROOT` or `ICERBERUS_SDK` if the checkout i
 ### 5. Upload in Studio
 
 Studio → company → agent → Versions → upload the `.oci.tar` → activate → publish.
+
+## Docker agents (cloud / server)
+
+For agents that run as containers instead of WASM:
+
+```bash
+cd ~/Projects/iallow-app
+cp -R agents/_docker-template agents/my-docker-agent
+cd agents/my-docker-agent
+# edit agent.manifest.yaml (id, image repo), implement server.mjs / public/
+docker build -t ghcr.io/your-org/my-docker-agent:0.1.0 .
+docker push ghcr.io/your-org/my-docker-agent:0.1.0
+```
+
+Studio → Versions → **Docker image** → repository + digest + port.
+
+Platform contract: `icerberus/docs/agent-development/07-docker-agents.md`. Reference: `icerberus-agents/templates/agent-docker`. Keep `agents/_template` for WASM.
 
 ## When the platform changes
 

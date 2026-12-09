@@ -1,0 +1,36 @@
+manifestVersion: 1
+id: local/docker-agent
+name: Docker Agent
+version: 0.1.0
+description: >
+  Reference HTTP agent packaged as a Docker image. Copy to iallow-app/agents
+  or icerberus-agents, then rename id/name and implement server routes.
+icon: assets/icon.svg
+license: Apache-2.0
+
+package:
+  kind: docker-image
+  image: ghcr.io/example/docker-agent
+  port: 8080
+
+environments: [cloud, server]
+
+ui:
+  entry: /
+
+data:
+  bindings:
+    - name: notes
+      kind: storage
+      access: read_write
+      methods: [search, get, save]
+      required: false
+      description: Optional Syna storage binding demonstrated via ICERBERUS_GRANTS.
+
+config:
+  schema: config.schema.json
+
+resources:
+  memoryMb: 256
+  invocationTimeoutSec: 120
+  maxConcurrency: 2
